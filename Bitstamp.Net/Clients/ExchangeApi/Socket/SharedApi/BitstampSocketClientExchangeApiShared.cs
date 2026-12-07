@@ -30,7 +30,8 @@ namespace Bitstamp.Net.Clients.ExchangeApi
 
             SetCapabilities(
                 SubscribeTradeOptions,
-                SubscribeOrderBookOptions
+                SubscribeOrderBookOptions,
+                SubscribeIncrementalOrderBookOptions
                 );
         }
 

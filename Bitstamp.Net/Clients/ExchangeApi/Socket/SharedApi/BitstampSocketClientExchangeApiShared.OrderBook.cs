@@ -11,7 +11,7 @@ namespace Bitstamp.Net.Clients.ExchangeApi
     {
         #region Subscribe To Order Book Updates
 
-        public SubscribeOrderBookOptions SubscribeOrderBookOptions { get; } = new SubscribeOrderBookOptions(_exchangeName, false, [100]);
+        public SubscribeOrderBookOptions SubscribeOrderBookOptions { get; } = new SubscribeOrderBookOptions(_exchangeName, false, [100], false);
         public async Task<WebSocketResult<UpdateSubscription>> SubscribeToOrderBookUpdatesAsync(SubscribeOrderBookRequest request, Action<DataEvent<SharedOrderBook>> handler, CancellationToken ct)
         {
             var validationError = SubscribeOrderBookOptions.ValidateRequest(request, this);
@@ -23,6 +23,38 @@ namespace Bitstamp.Net.Clients.ExchangeApi
                 update => handler(update.ToType(new SharedOrderBook(SharedQuantityType.BaseAsset, null, update.Data.Asks, update.Data.Bids))), ct).ConfigureAwait(false);
 
             return result;
+        }
+
+        #endregion
+
+        #region Subscribe To Incremental Order Book Updates
+
+        public SubscribeIncrementalOrderBookOptions SubscribeIncrementalOrderBookOptions { get; } = new SubscribeIncrementalOrderBookOptions(_exchangeName, false, [], true, SharedOrderBookSubscriptionType.OnlyIncremental)
+        {
+        };
+        public async Task<WebSocketResult<UpdateSubscription>> SubscribeToIncrementalOrderBookUpdatesAsync(SubscribeOrderBookRequest request, Action<DataEvent<SharedIncrementalOrderBook>> handler, CancellationToken ct)
+        {
+            var validationError = SubscribeIncrementalOrderBookOptions.ValidateRequest(request, this);
+            if (validationError != null)
+                return WebSocketResult.Fail<UpdateSubscription>(_exchangeName, validationError);
+
+            var symbol = request.SymbolName(FormatSymbol);
+            var result = await _api.SubscribeToFullOrderBookUpdatesAsync(
+                symbol,
+                update =>
+                {
+                    handler(update.ToType(new SharedIncrementalOrderBook(
+                        SharedQuantityType.BaseAsset,
+                        null,
+                        update.Data.Timestamp.Ticks, // Recommended way to handle order book update sync for Bitstamp
+                        update.Data.Asks,
+                        update.Data.Bids
+                        )));                    
+                }
+            , ct).ConfigureAwait(false);
+
+            return result;
+
         }
 
         #endregion

@@ -18,6 +18,7 @@ namespace Bitstamp.Net.Interfaces.Clients.ExchangeApi
     /// </summary>
     public interface IBitstampSocketClientExchangeSharedApi :
         ISubscribeTradesSocket,
-        ISubscribeOrderBookSocket
+        ISubscribeOrderBookSocket,
+        ISubscribeIncrementalOrderBookSocket
     { }
 }
