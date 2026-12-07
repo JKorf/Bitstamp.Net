@@ -16,7 +16,7 @@ namespace Bitstamp.Net.UnitTests
     internal class SharedRestIntegrationTests
     {
         private bool ManualRun { get; } = false;
-        private static SharedSymbol _spotSymbol = new SharedSymbol(TradingMode.Spot, "ETH", "USDT");
+        private static SharedSymbol _spotSymbol = new SharedSymbol(TradingMode.Spot, "ETH", "USDC");
         private static SharedSymbol _futuresSymbol = new SharedSymbol(TradingMode.PerpetualLinear, "BTC", "USD");
 
         private bool ShouldRun()
