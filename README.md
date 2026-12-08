@@ -216,6 +216,12 @@ Make a one time donation in a crypto currency of your choice. If you prefer to d
 Alternatively, sponsor me on Github using [Github Sponsors](https://github.com/sponsors/JKorf). 
 
 ## Release notes
+* Version 2.9.0 - 08 Dec 2026
+    * Updated CryptoExchange.Net to v13.6.0
+    * Added Shared API SubscribeIncrementalOrderBookAsync implementation
+    * Added BitstampClientOrderBookFactory and IClientOrderBookFactory DI service
+    * Fixed Shared API GetOrderBookAsync limit config
+
 * Version 2.8.0 - 27 Nov 2026
     * Updated CryptoExchange.Net to v13.4.0
     * Fixed warning message for websocket reconnect request
