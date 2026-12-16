@@ -17,7 +17,7 @@ namespace Bitstamp.Net.Clients.ExchangeApi
     internal partial class BitstampRestClientExchangeApi : RestApiClient<BitstampEnvironment, BitstampAuthenticationProvider, BitstampCredentials>, IBitstampRestClientExchangeApi
     {
         #region fields
-        private readonly BitstampRestClientExchangeSharedApi _sharedApi;
+        private readonly Lazy<BitstampRestClientExchangeSharedApi> _sharedApi;
 
         protected override ErrorMapping ErrorMapping { get; } = BitstampErrors.RestErrorMapping;
 
@@ -44,7 +44,7 @@ namespace Bitstamp.Net.Clients.ExchangeApi
             ExchangeData = new BitstampRestClientExchangeApiExchangeData(this);
             Trading = new BitstampRestClientExchangeApiTrading(this);
 
-            _sharedApi = new BitstampRestClientExchangeSharedApi(this);
+            _sharedApi = new(() => new BitstampRestClientExchangeSharedApi(this));
         }
 
         protected override IMessageSerializer CreateSerializer()
@@ -58,9 +58,9 @@ namespace Bitstamp.Net.Clients.ExchangeApi
                 => BitstampExchange.FormatSymbol(baseAsset, quoteAsset, tradingMode, deliverTime);
 
         /// <inheritdoc />
-        public IBitstampRestClientExchangeApiShared SharedClient => _sharedApi;
+        public IBitstampRestClientExchangeApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public IBitstampRestClientExchangeSharedApi SharedApi => _sharedApi;
+        public IBitstampRestClientExchangeSharedApi SharedApi => _sharedApi.Value;
 
         internal async Task<HttpResult<T>> SendAsync<T>(RequestDefinition definition, Parameters? parameters, CancellationToken cancellationToken, int? weight = null) where T : class
         {

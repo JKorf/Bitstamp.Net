@@ -24,7 +24,7 @@ namespace Bitstamp.Net.Clients.ExchangeApi
     internal partial class BitstampSocketClientExchangeApi : SocketApiClient<BitstampEnvironment, BitstampAuthenticationProvider, BitstampCredentials>, IBitstampSocketClientExchangeApi
     {
         #region fields
-        private readonly BitstampSocketClientExchangeSharedApi _sharedApi;
+        private readonly Lazy<BitstampSocketClientExchangeSharedApi> _sharedApi;
 
         private readonly BitstampSocketKeyGenerator _keyGenerator;
         /// <inheritdoc />
@@ -44,7 +44,7 @@ namespace Bitstamp.Net.Clients.ExchangeApi
             AddSystemSubscription(new BitstampReconnectSubscription(_logger, keyGenerator));
             _keyGenerator = keyGenerator;
 
-            _sharedApi = new BitstampSocketClientExchangeSharedApi(this);
+            _sharedApi = new(() => new BitstampSocketClientExchangeSharedApi(this));
 
             RegisterPeriodicQuery(
                "ping",
@@ -69,8 +69,8 @@ namespace Bitstamp.Net.Clients.ExchangeApi
         protected override IMessageSerializer CreateSerializer()
             => new SystemTextJsonMessageSerializer(SerializerOptions.WithConverters(BitstampExchange._serializerContext));
 
-        public IBitstampSocketClientExchangeApiShared SharedClient => _sharedApi;
-        public IBitstampSocketClientExchangeSharedApi SharedApi => _sharedApi;
+        public IBitstampSocketClientExchangeApiShared SharedClient => _sharedApi.Value;
+        public IBitstampSocketClientExchangeSharedApi SharedApi => _sharedApi.Value;
 
         protected override async Task<CallResult> RevitalizeRequestAsync(Subscription subscription)
         {
