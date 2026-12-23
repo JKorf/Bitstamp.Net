@@ -29,11 +29,7 @@ namespace Bitstamp.Net.Clients.MessageHandlers
             {
                 if (reasonProp.ValueKind is JsonValueKind.Object)
                 {
-#pragma warning disable IL2026 // Members annotated with 'RequiresUnreferencedCodeAttribute' require dynamic access otherwise can break functionality when trimming application code
-#pragma warning disable IL3050 // Calling members annotated with 'RequiresDynamicCodeAttribute' may break functionality when AOT compiling.
-                    var allErrors = reasonProp.Deserialize<Dictionary<string, string[]>>(Options);
-#pragma warning restore IL3050 // Calling members annotated with 'RequiresDynamicCodeAttribute' may break functionality when AOT compiling.
-#pragma warning restore IL2026 // Members annotated with 'RequiresUnreferencedCodeAttribute' require dynamic access otherwise can break functionality when trimming application code
+                    var allErrors = reasonProp.Deserialize<Dictionary<string, string[]>>(Options.GetTypeInfo<Dictionary<string, string[]>>());
                     if (allErrors != null)
                     {
                         if (allErrors.Count == 1 && allErrors.TryGetValue("__all__", out var genericErrors))
