@@ -1,5 +1,6 @@
 ﻿using System.Net.Http.Headers;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using CryptoExchange.Net.Converters.SystemTextJson;
 using CryptoExchange.Net.Converters.SystemTextJson.MessageHandlers;
 using CryptoExchange.Net.Objects;
@@ -29,7 +30,7 @@ namespace Bitstamp.Net.Clients.MessageHandlers
             {
                 if (reasonProp.ValueKind is JsonValueKind.Object)
                 {
-                    var allErrors = reasonProp.Deserialize<Dictionary<string, string[]>>(Options.GetTypeInfo<Dictionary<string, string[]>>());
+                    var allErrors = reasonProp.Deserialize<Dictionary<string, string[]>>((JsonTypeInfo<Dictionary<string, string[]>>)Options.GetTypeInfo(typeof(Dictionary<string, string[]>)));
                     if (allErrors != null)
                     {
                         if (allErrors.Count == 1 && allErrors.TryGetValue("__all__", out var genericErrors))
